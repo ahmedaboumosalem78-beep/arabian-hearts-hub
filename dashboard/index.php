@@ -63,7 +63,7 @@ if (str_starts_with($path, '/api/v1/')) {
         if (!in_array($type, ['service','coverage','post'], true)) { http_response_code(400); echo json_encode(['error'=>'invalid_type']); exit; }
         // Posts are listed newest first; services and areas keep their manual order.
         // A scheduled post stays hidden until publish_at (UTC) and is dated by it.
-        $stmt = db()->prepare('SELECT type,title,slug,seo_title,keyword,excerpt,body,image,CASE WHEN publish_at != "" THEN publish_at ELSE created_at END AS created_at,updated_at FROM content WHERE type = ? AND status = "published" AND (publish_at = "" OR publish_at <= datetime("now")) ORDER BY ' . ($type === 'post' ? '5 DESC, id DESC' : 'id ASC')); $stmt->execute([$type]);
+        $stmt = db()->prepare('SELECT type,title,slug,seo_title,keyword,excerpt,body,image,CASE WHEN publish_at != "" THEN publish_at ELSE created_at END AS created_at,updated_at FROM content WHERE type = ? AND status = "published" AND (publish_at = "" OR publish_at <= datetime("now")) ORDER BY ' . ($type === 'post' ? 'CASE WHEN publish_at != "" THEN publish_at ELSE created_at END DESC, id DESC' : 'id ASC')); $stmt->execute([$type]);
         $rows = $stmt->fetchAll(); foreach ($rows as &$row) $row['image'] = absolute_url((string)$row['image']); unset($row);
         echo json_encode(['data'=>$rows], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
     }
